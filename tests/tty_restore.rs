@@ -9,7 +9,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 const ENTER_ALT_SCREEN: &[u8] = b"\x1b[?1049h";
-const RESTORE: &[u8] = b"\x1b[?25h\x1b[?1049l";
+const RESTORE: &[u8] = b"\x1b[2J\x1b[H\x1b[?1049l\x1b[?1047l\x1b[?47l\x1b[?25h";
 
 fn open_pty() -> (OwnedFd, OwnedFd) {
     let (mut master, mut slave) = (0, 0);

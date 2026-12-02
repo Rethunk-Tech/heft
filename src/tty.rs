@@ -17,9 +17,13 @@ use std::io::Write;
 use std::mem::MaybeUninit;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// Cursor back on, alternate screen off. Written as bytes because the handler
-/// cannot allocate; `ui` uses crossterm for the same thing on its own path.
-const RESTORE: &[u8] = b"\x1b[?25h\x1b[?1049l";
+/// Clear and home, leave the alternate screen, cursor back on. Written as
+/// bytes because the handler cannot allocate; `ui` writes the same bytes on its
+/// own path. The clear comes first so a terminal that ignores ?1049 (old
+/// Konsole) is left with a blank screen and the cursor at the top, while on one
+/// that honours it the discarded alternate buffer is what gets cleared. ?1047
+/// and ?47 are the older spellings of leaving it, no-ops once it is left.
+pub(crate) const RESTORE: &[u8] = b"\x1b[2J\x1b[H\x1b[?1049l\x1b[?1047l\x1b[?47l\x1b[?25h";
 
 static ARMED: AtomicBool = AtomicBool::new(false);
 /// A shared memory object `kgp` has handed to the terminal but not yet seen

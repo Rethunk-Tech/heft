@@ -5,12 +5,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use crossterm::cursor::{Hide, Show};
+use crossterm::cursor::Hide;
 use crossterm::event::{self, Event, KeyCode, KeyEventKind, KeyModifiers};
 use crossterm::execute;
-use crossterm::terminal::{
-    EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode,
-};
+use crossterm::terminal::{EnterAlternateScreen, disable_raw_mode, enable_raw_mode};
 use ratatui::Terminal;
 use ratatui::backend::CrosstermBackend;
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -185,7 +183,15 @@ pub fn run(
     crate::tty::guard();
     enable_raw_mode()?;
     let mut out = stdout();
-    execute!(out, EnterAlternateScreen, Hide)?;
+    // Cleared and homed: a terminal that ignores ?1049 draws over the main
+    // screen, and heft's spaces would leave the old contents showing through.
+    execute!(
+        out,
+        EnterAlternateScreen,
+        crossterm::terminal::Clear(crossterm::terminal::ClearType::All),
+        crossterm::cursor::MoveTo(0, 0),
+        Hide
+    )?;
     // After raw mode and inside the alternate screen: the reply would
     // otherwise be line-buffered and echoed, and any terminal that prints the
     // query instead of answering it has that wiped by the first frame.
@@ -200,7 +206,9 @@ pub fn run(
     let mut terminal = Terminal::new(backend)?;
     let result = run_loop(&mut terminal, interval, pss_interval, view, cols, trend);
     disable_raw_mode()?;
-    execute!(io::stdout(), LeaveAlternateScreen, Show)?;
+    let mut out = io::stdout();
+    out.write_all(crate::tty::RESTORE)?;
+    out.flush()?;
     // Disarm only once the terminal is genuinely back, or a signal arriving
     // during teardown would write escape codes over a shell prompt.
     crate::tty::released();

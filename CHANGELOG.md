@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## 0.13.1 - 2026-12-05
+
 ### Fixed
 
 - `s` saves through a symlinked `view.json` instead of replacing the link, and sets `0600`/`0700` only on a file or directory it creates.

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- serde_json 1.0.157 fixes RUSTSEC-2026-0649 (RawValue from a map skipped JSON validation) and RUSTSEC-2026-0650 (stack overflow on deeply nested input).
+
 ## 0.13.1 - 2026-12-05
 
 ### Fixed

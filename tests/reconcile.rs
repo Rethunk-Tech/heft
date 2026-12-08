@@ -51,6 +51,9 @@ struct Sample {
     /// exited. `None` is a pid the kernel published no usable rollup for,
     /// which is every kernel thread.
     oracle: HashMap<u32, Option<u64>>,
+    /// The same rollups read before heft started. heft's read falls between
+    /// the two, so a pid's PSS is bracketed rather than guessed at.
+    oracle_before: HashMap<u32, Option<u64>>,
     /// pids whose `stat` this test read both before and after the run. A pid
     /// in this set was alive across heft's entire walk, so heft had no excuse
     /// to miss it.
@@ -62,7 +65,8 @@ struct Sample {
 fn sample() -> &'static Sample {
     static SAMPLE: OnceLock<Sample> = OnceLock::new();
     SAMPLE.get_or_init(|| {
-        let before: HashSet<u32> = scan().into_keys().collect();
+        let oracle_before = scan();
+        let before: HashSet<u32> = oracle_before.keys().copied().collect();
 
         // MemAvailable moves under heft's feet, so bracket it rather than
         // guess a slack. The poll period is far below the interval heft
@@ -109,6 +113,7 @@ fn sample() -> &'static Sample {
             used_hi,
             common: before.intersection(&alive).copied().collect(),
             oracle,
+            oracle_before,
         }
     })
 }
@@ -311,19 +316,26 @@ fn the_tree_carries_the_pss_the_kernel_published() {
     let s = sample();
     let tree = tree_pss(&s.host);
     let mut blank = Vec::new();
-    let (mut oracle, mut heft) = (0u64, 0u64);
+    let (mut lo, mut hi, mut heft) = (0u64, 0u64, 0u64);
     for pid in &s.common {
         // Restricting to pids both sides saw takes the population difference
         // out, leaving only the drift between heft's rollup read and this
         // test's. Reasons 1 and 3 (invisible processes, memory owned by no
         // process) are about the gap to `mem_used`, which this comparison
         // deliberately does not go near.
-        let (Some(Some(mine)), Some(theirs)) = (s.oracle.get(pid), tree.get(pid)) else {
+        let (Some(Some(after)), Some(theirs)) = (s.oracle.get(pid), tree.get(pid)) else {
             continue;
         };
+        let before = s
+            .oracle_before
+            .get(pid)
+            .copied()
+            .flatten()
+            .unwrap_or(*after);
         match theirs {
             Some(v) => {
-                oracle += mine;
+                lo += before.min(*after);
+                hi += before.max(*after);
                 heft += v;
             }
             // A rollup this test can read is one heft could read a moment
@@ -338,18 +350,19 @@ fn the_tree_carries_the_pss_the_kernel_published() {
         blank.len(),
         &blank[..blank.len().min(20)]
     );
-    assert!(oracle > 0, "no pid offered a rollup to reconcile against");
+    assert!(hi > 0, "no pid offered a rollup to reconcile against");
 
-    // PSS is a level, and heft read it up to a walk earlier than this test
-    // did, so a browser or a compiler moves the total under both of them.
+    // PSS is a level, and heft read it between this test's two reads, so a
+    // total inside their bracket is exact and one outside it is drift (a
+    // browser or a compiler moving the total under both of them).
     // 5% covers that drift and stays well below the smallest wrong-field
     // signal, summing RSS instead of PSS. The 64 MiB floor is for a
     // near-empty container, where a few processes make the relative term
     // meaninglessly small.
-    let slack = (oracle / 20).max(64 * 1024 * 1024);
+    let slack = (hi / 20).max(64 * 1024 * 1024);
+    let apart = lo.saturating_sub(heft).max(heft.saturating_sub(hi));
     assert!(
-        heft.abs_diff(oracle) <= slack,
-        "summed PSS: heft {heft}, kernel {oracle}, apart by {} (slack {slack})",
-        heft.abs_diff(oracle)
+        apart <= slack,
+        "summed PSS: heft {heft}, kernel between {lo} and {hi}, outside that by {apart} (slack {slack})"
     );
 }

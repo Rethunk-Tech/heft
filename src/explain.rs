@@ -106,6 +106,7 @@ pub(crate) fn locate(tree: &HostTree, pid: u32) -> Option<Found> {
         let who = format!("Host {arrow} {} ({})", u.name, u.uid);
         if let Some(f) = hit(&u.applications, &who, Folder::Applications)
             .or_else(|| hit(&u.user_services, &who, Folder::UserServices))
+            .or_else(|| hit(&u.agent_sessions, &who, Folder::AgentSessions))
             .or_else(|| hit(&u.containers, &who, Folder::Containers))
         {
             return Some(f);
@@ -124,6 +125,7 @@ fn locate_ident(tree: &HostTree, row_id: &str) -> Option<Found> {
         for (slug, folder, idents) in [
             ("apps", Folder::Applications, u.applications.as_slice()),
             ("services", Folder::UserServices, u.user_services.as_slice()),
+            ("agents", Folder::AgentSessions, u.agent_sessions.as_slice()),
             ("containers", Folder::Containers, u.containers.as_slice()),
         ] {
             let folder_id = format!("user:{}/{slug}", u.uid);

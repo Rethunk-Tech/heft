@@ -1,0 +1,14 @@
+{
+  "stage": "session",
+  "rules": [
+    { "id": "agent-scope", "match": { "all": [ { "unit_prefix": ["bosun-cap-", "gate-", "repo-ops-"] }, { "unit_suffix": ".scope" } ] }, "identity": "{unit}", "folder": "agent_sessions" }
+  ],
+  "examples": [
+    { "comm": "claude", "exe": "/usr/bin/claude", "cmdline": ["claude", "bg-spare"], "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/bosun-cap-2354424.scope", "expect": { "identity": "{unit}", "rule": "agent-scope" } },
+    { "comm": "node", "exe": "/usr/bin/node", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/bosun-cap-2354424.scope", "expect": { "identity": "{unit}", "rule": "agent-scope" } },
+    { "comm": "sshd", "exe": "/usr/sbin/sshd", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/gate-1153288-62f3882c.scope", "expect": { "identity": "{unit}", "rule": "agent-scope" } },
+    { "comm": "bun", "exe": "/usr/bin/bun", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/repo-ops-3916314.scope", "expect": { "identity": "{unit}", "rule": "agent-scope" } },
+    { "comm": "bosun-live", "exe": "/usr/bin/bosun", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/bosun-live.service", "expect": null },
+    { "comm": "sleep", "exe": "/usr/bin/sleep", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/gate-keeper.service", "expect": null }
+  ]
+}

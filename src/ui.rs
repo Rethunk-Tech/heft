@@ -418,6 +418,11 @@ fn flatten(
                         Folder::UserServices.title(),
                         &user.user_services,
                     ),
+                    (
+                        "agents",
+                        Folder::AgentSessions.title(),
+                        &user.agent_sessions,
+                    ),
                     ("containers", Folder::Containers.title(), &user.containers),
                 ] {
                     push_folder(
@@ -566,7 +571,7 @@ fn push_folder(
         rows.push(Flat {
             id: iid.clone(),
             depth: depth + 1,
-            name: ident.id.clone(),
+            name: ident.title(),
             nproc: ident.nproc,
             metrics: ident.metrics.clone(),
             expandable: true,
@@ -714,6 +719,7 @@ fn pid_row_id(tree: &HostTree, pid: u32, ancestors: &mut Vec<String>) -> Option<
         for (slug, idents) in [
             ("apps", user.applications.as_slice()),
             ("services", user.user_services.as_slice()),
+            ("agents", user.agent_sessions.as_slice()),
             ("containers", user.containers.as_slice()),
         ] {
             let folder = format!("user:{uid}/{slug}");
@@ -837,6 +843,7 @@ fn expand_tree(tree: &HostTree, expand: &mut HashSet<String>) {
         for (slug, idents) in [
             ("apps", user.applications.as_slice()),
             ("services", user.user_services.as_slice()),
+            ("agents", user.agent_sessions.as_slice()),
             ("containers", user.containers.as_slice()),
         ] {
             let folder = format!("user:{uid}/{slug}");
@@ -2609,6 +2616,7 @@ mod tests {
                 },
                 instances: Vec::new(),
                 containers: Vec::new(),
+                ..IdentNode::default()
             }],
             ..HostTree::default()
         };
@@ -2713,6 +2721,7 @@ mod tests {
             },
             instances: Vec::new(),
             containers: Vec::new(),
+            ..IdentNode::default()
         }];
         let (line, _) = mem_header_line(&tree, 100);
         let text = line.to_string();
@@ -3169,6 +3178,7 @@ mod tests {
             metrics: Metrics::default(),
             instances: Vec::new(),
             containers: Vec::new(),
+            scope: None,
         }
     }
 
@@ -3197,6 +3207,7 @@ mod tests {
             applications: vec![ident("app")],
             user_services: vec![ident("svc")],
             containers: vec![ident("ctr")],
+            ..UserNode::default()
         };
         let tree = HostTree {
             users: vec![user(me, "me"), user(me + 1, "other")],
@@ -3214,6 +3225,7 @@ mod tests {
                 format!("user:{me}/apps"),
                 format!("user:{me}/apps/app"),
                 format!("user:{me}/services"),
+                format!("user:{me}/agents"),
                 format!("user:{me}/containers"),
                 format!("user:{me}/containers/ctr"),
                 format!("user:{}", me + 1),

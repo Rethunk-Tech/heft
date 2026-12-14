@@ -110,6 +110,7 @@ impl Stalls {
         for user in &mut tree.users {
             t.bill(&mut user.applications);
             t.bill(&mut user.user_services);
+            t.bill(&mut user.agent_sessions);
             t.bill(&mut user.containers);
         }
         t.bill(&mut tree.containers);

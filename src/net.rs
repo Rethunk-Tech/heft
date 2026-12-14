@@ -127,6 +127,7 @@ impl Rates {
             self.bill(&mut user.containers);
             self.bill_host_folder(&mut user.applications);
             self.bill_host_folder(&mut user.user_services);
+            self.bill_host_folder(&mut user.agent_sessions);
         }
         self.bill(&mut tree.containers);
         self.bill_host_folder(&mut tree.system);

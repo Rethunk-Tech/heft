@@ -24,6 +24,9 @@
 //!   (the `lying` rule matches `dbus:` activation, not `dbus-broker.service`);
 //!   app-bound `xdg-dbus-proxy` bills to that app, unbound folds into `flatpak`;
 //!   `gcr-ssh-agent` absorbs `ssh-agent` only in that unit.
+//! - `15-agent-sessions.json` bills every process of a `bosun-cap-*`, `gate-*` or
+//!   `repo-ops-*` scope to Agent Sessions, one row per scope (`{unit}`); it sorts
+//!   first so no later session rule splits a scope's members.
 //! - `40-trinity.json` merges TDE session processes as `tdeinit`; it sorts
 //!   before `50-plasma.json` because both ship `kded` and `ksmserver`.
 //! - `56-sway.json` places the compositor, bar and background as `sway`,
@@ -38,6 +41,9 @@ use std::collections::{BTreeMap, HashSet};
 use crate::types::Folder;
 
 include!(concat!(env!("OUT_DIR"), "/builtin_rules.rs"));
+
+/// A session rule's `identity` that means "the unit the process runs in".
+pub(crate) const UNIT_IDENTITY: &str = "{unit}";
 
 /// Discriminants index `Rules::stages`.
 #[derive(Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
@@ -1054,6 +1060,7 @@ pub(crate) const fn folder_name(f: Folder) -> &'static str {
     match f {
         Folder::Applications => "applications",
         Folder::UserServices => "user_services",
+        Folder::AgentSessions => "agent_sessions",
         Folder::Containers => "containers",
         Folder::System => "system",
     }
@@ -1271,7 +1278,7 @@ mod tests {
         let r = rules.report(&Rules::builtin());
         assert_eq!(r.failed, 0, "{}", r.lines.join("\n"));
         assert!(r.lines.is_empty(), "{}", r.lines.join("\n"));
-        assert_eq!(r.examples, 163);
+        assert_eq!(r.examples, 173);
     }
 
     /// Every variant of a derived enum, by index: serde deserializes one from
@@ -2004,8 +2011,8 @@ mod tests {
             r.lines
         );
         assert!(r.lines.iter().any(|l| l.starts_with("91-b.json (xdg): ")));
-        assert_eq!(r.examples, 164);
-        assert_eq!(r.files, 15, "every loaded file plus the malformed one");
+        assert_eq!(r.examples, 174);
+        assert_eq!(r.files, 16, "every loaded file plus the malformed one");
     }
 
     #[test]

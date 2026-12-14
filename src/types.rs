@@ -244,6 +244,7 @@ pub(crate) fn sum_opt<T: Addend>(a: Option<T>, b: Option<T>) -> Option<T> {
 pub enum Folder {
     Applications,
     UserServices,
+    AgentSessions,
     Containers,
     System,
 }
@@ -255,6 +256,7 @@ impl Folder {
         match self {
             Self::Applications => "Applications",
             Self::UserServices => "User Services",
+            Self::AgentSessions => "Agent Sessions",
             Self::Containers => "Containers",
             Self::System => "System",
         }
@@ -346,6 +348,7 @@ pub struct UserNode {
     pub(crate) name: String,
     pub applications: Vec<IdentNode>,
     pub user_services: Vec<IdentNode>,
+    pub agent_sessions: Vec<IdentNode>,
     pub containers: Vec<IdentNode>,
 }
 
@@ -358,6 +361,49 @@ pub struct IdentNode {
     pub instances: Vec<InstanceNode>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub containers: Vec<MemberContainer>,
+    /// Agent Sessions rows only.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) scope: Option<ScopeInfo>,
+}
+
+/// What an Agent Sessions row knows about its systemd scope beyond the
+/// processes in it.
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct ScopeInfo {
+    /// The anchor process's `comm` (`claude`, a freehand `python3.12`), or
+    /// `gate` / `repo-ops` for a tool-run scope.
+    pub(crate) kind: String,
+    /// `bosun-cap-<pid>` names its anchor process; false means the scope
+    /// outlived it. `None` where the number is not a pid heft can see.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) anchor_alive: Option<bool>,
+    /// The transient unit's `Description=` when it says more than the unit
+    /// name, so a launcher that sets one names the row.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) label: Option<String>,
+    /// Packages of the `npm exec` servers running in the scope, never their
+    /// arguments (an API key rides there).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) mcp: Vec<String>,
+    /// The `mcp` entries another of this user's scopes runs as well.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub(crate) mcp_shared: Vec<String>,
+}
+
+impl IdentNode {
+    /// The row name every surface draws: an agent scope says what it is and
+    /// whether it was left behind.
+    pub(crate) fn title(&self) -> String {
+        let Some(s) = &self.scope else {
+            return self.id.clone();
+        };
+        let note = if s.anchor_alive == Some(false) {
+            "orphaned"
+        } else {
+            s.label.as_deref().unwrap_or(&s.kind)
+        };
+        format!("{} ({note})", self.id)
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -415,6 +461,7 @@ pub(crate) fn sum_idents(idents: &[IdentNode]) -> Metrics {
 pub(crate) fn user_metrics(user: &UserNode) -> Metrics {
     let mut m = sum_idents(&user.applications);
     m.accumulate(&sum_idents(&user.user_services));
+    m.accumulate(&sum_idents(&user.agent_sessions));
     m.accumulate(&sum_idents(&user.containers));
     m
 }
@@ -422,6 +469,7 @@ pub(crate) fn user_metrics(user: &UserNode) -> Metrics {
 pub(crate) fn user_nproc(user: &UserNode) -> u32 {
     folder_nproc(&user.applications)
         + folder_nproc(&user.user_services)
+        + folder_nproc(&user.agent_sessions)
         + folder_nproc(&user.containers)
 }
 

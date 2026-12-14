@@ -186,6 +186,18 @@ Formulas and bar layout: [AGENTS.md](AGENTS.md#sampler).
 - **Applications** vs **User Services**: a user-instance `*.service` whose
   name does not start with `app-` is a user service. Known compositors and
   session plumbing sit in User Services even under an `app-` or `dbus:` unit.
+- **Agent Sessions**: every process in a user `bosun-cap-*.scope` (an agent
+  session: the `claude` process and its MCP servers, shells and helpers),
+  `gate-*.scope` or `repo-ops-*.scope` is one row named after the scope.
+  `15-agent-sessions.json`; a session rule's `identity` of `{unit}` makes the
+  row name the unit, and `folder` may be `agent_sessions`. Collapsed on start.
+  The row title carries the anchor's kind (`claude`, `python3.12`, `gate`),
+  or `orphaned` when a `bosun-cap-<pid>` scope no longer holds that pid. With
+  `bosun` on `PATH`, `bosun api GET /api/board` supplies the session name and
+  state (refreshed every 15 s, never blocking a sample); a unit `Description=`
+  is the fallback. JSON adds `scope`: `kind`, `anchor_alive`, `label`, `mcp`
+  (`npm exec` packages, never their arguments) and `mcp_shared` (packages
+  another of the user's scopes runs too).
   Merge identities: [AGENTS.md](AGENTS.md). Plasma → `plasmashell` / `kwin`;
   Trinity → `tdeinit` (apps tdeinit launches keep their rows); Sway → `sway`,
   `swaybar`, `swaybg`.

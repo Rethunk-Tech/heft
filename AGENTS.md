@@ -27,7 +27,8 @@ src/gpu.rs           amdgpu/i915/xe fdinfo; dri/drm prefilter; oversized skip; d
 src/classify.rs      crash-helper owner, launcher payload hint, interactive shell
 src/identity.rs      cgroup parse, merge key + display name
 src/containers.rs    GET-only docker/podman; project vs per-container
-src/group.rs         Host → User → Applications | User Services | Containers, System
+src/group.rs         Host → User → Applications | User Services | Agent Sessions | Containers, System
+src/bosun.rs         session names from `bosun api`, when bosun is installed
 src/rules.rs         rules.d engine
 src/config.rs        XDG view.json; strip_comments for it and rules.d
 src/once.rs          columns, tree ordering, table and JSON

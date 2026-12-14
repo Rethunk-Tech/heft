@@ -3,7 +3,6 @@
   "rules": [
     { "id": "gnome-shell", "match": { "any": [ { "name_prefix": ["gdm-", "gnome-session", "gnome-keyring", "gnome-shell-"] }, { "name": ["gnome-calendar", "gnome-clocks", "xwayland", "mutter-x11-frames"] }, { "cgroup_contains": "org.mozilla.firefox.searchprovider@" }, { "exe_contains": "gnome-control-center-search-provider" }, { "all": [ { "name": ["gjs", "gjs-console"] }, { "arg_contains": ["gnome-shell", "org.gnome.shell"] } ] } ] }, "identity": "gnome-shell", "folder": "user_services" },
     { "id": "dconf", "match": { "name": "dconf-service" }, "identity": "dconf-service", "folder": "user_services" },
-    { "id": "localsearch", "match": { "name_prefix": ["localsearch", "tracker-"] }, "identity": "localsearch", "folder": "user_services" },
     { "id": "gnome-remote-desktop", "match": { "name_prefix": "gnome-remote-desk" }, "identity": "gnome-remote-desktop", "folder": "user_services" },
     { "id": "goa", "match": { "name_prefix": "goa-" }, "identity": "goa-daemon", "folder": "user_services" },
     { "id": "gsd-disk-utility-notify", "match": { "any": [ { "name_prefix": "gsd-disk-utilit" }, { "exe_contains": "gsd-disk-utility-notify" }, { "cgroup_contains": "diskutilitynotify" } ] }, "identity": "gsd-disk-utility-notify", "folder": "user_services" },
@@ -22,8 +21,6 @@
     { "comm": "gnome-control-c", "exe": "/usr/libexec/gnome-control-center-search-provider", "expect": { "identity": "gnome-shell", "rule": "gnome-shell" } },
     { "comm": "gnome-control-c", "exe": "/usr/bin/gnome-control-center", "expect": null },
     { "comm": "dconf-service", "exe": "/usr/libexec/dconf-service", "expect": { "identity": "dconf-service", "rule": "dconf" } },
-    { "comm": "localsearch-3", "exe": "/usr/libexec/localsearch-3", "expect": { "identity": "localsearch", "rule": "localsearch" } },
-    { "comm": "localsearch-ext", "exe": "/usr/libexec/localsearch-extractor-3", "expect": { "identity": "localsearch", "rule": "localsearch" } },
     { "comm": "gnome-remote-de", "exe": "/usr/libexec/gnome-remote-desktop-daemon", "expect": { "identity": "gnome-remote-desktop", "rule": "gnome-remote-desktop" } },
     { "comm": "goa-identity-service", "exe": "/usr/libexec/goa-identity-service", "expect": { "identity": "goa-daemon", "rule": "goa" } },
     { "comm": "goa-daemon", "exe": "/usr/libexec/goa-daemon", "expect": { "identity": "goa-daemon", "rule": "goa" } },

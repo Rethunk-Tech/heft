@@ -53,7 +53,12 @@ pub fn idents(host: &Value) -> Vec<(String, &Value)> {
     let mut out = Vec::new();
     for user in arr(host, "users") {
         let uid = user["uid"].as_u64().expect("a user node carries its uid");
-        for folder in ["applications", "user_services", "containers"] {
+        for folder in [
+            "applications",
+            "user_services",
+            "agent_sessions",
+            "containers",
+        ] {
             for ident in arr(user, folder) {
                 out.push((format!("uid{uid}/{folder}"), ident));
             }

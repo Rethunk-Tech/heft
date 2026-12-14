@@ -593,7 +593,12 @@ fn cmp_row(a: Row<'_>, b: Row<'_>, sort: Sort, desc: bool) -> Ordering {
 /// member containers, and the process forests under both.
 pub(crate) fn sort_tree(tree: &mut HostTree, sort: Sort, desc: bool) {
     for u in &mut tree.users {
-        for v in [&mut u.applications, &mut u.user_services, &mut u.containers] {
+        for v in [
+            &mut u.applications,
+            &mut u.user_services,
+            &mut u.agent_sessions,
+            &mut u.containers,
+        ] {
             sort_idents(v, sort, desc);
         }
     }
@@ -759,8 +764,9 @@ pub(crate) fn keep_filtered(tree: &mut HostTree, filter: &Filter) {
 fn prune_user(user: &mut UserNode, filter: &Filter) -> bool {
     let apps = prune_idents(&mut user.applications, filter);
     let services = prune_idents(&mut user.user_services, filter);
+    let agents = prune_idents(&mut user.agent_sessions, filter);
     let containers = prune_idents(&mut user.containers, filter);
-    apps || services || containers || filter.matches(&user.name)
+    apps || services || agents || containers || filter.matches(&user.name)
 }
 
 fn prune_idents(idents: &mut Vec<IdentNode>, filter: &Filter) -> bool {
@@ -953,6 +959,13 @@ fn table_rows(tree: &HostTree, deep: bool) -> Vec<TableRow> {
             &user.user_services,
             deep,
         );
+        push_folder(
+            &mut rows,
+            2,
+            Folder::AgentSessions,
+            &user.agent_sessions,
+            deep,
+        );
         push_folder(&mut rows, 2, Folder::Containers, &user.containers, deep);
     }
     push_folder(&mut rows, 1, Folder::Containers, &tree.containers, deep);
@@ -978,7 +991,7 @@ fn push_folder(
     for ident in idents {
         rows.push(TableRow {
             depth: depth + 1,
-            name: ident.id.clone(),
+            name: ident.title(),
             nproc: ident.nproc,
             metrics: ident.metrics.clone(),
             trimmable: true,
@@ -1416,6 +1429,7 @@ mod tests {
                         ),
                     ],
                     containers: Vec::new(),
+                    scope: None,
                 }],
                 ..UserNode::default()
             }],
@@ -1769,6 +1783,7 @@ mod tests {
             },
             instances: Vec::new(),
             containers: Vec::new(),
+            scope: None,
         }
     }
 
@@ -2030,6 +2045,7 @@ mod tests {
                 processes,
             }],
             containers,
+            ..IdentNode::default()
         }
     }
 

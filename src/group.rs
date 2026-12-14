@@ -6,10 +6,10 @@ use crate::containers::{self, ContainerIndex};
 use crate::cpu::process_metrics;
 use crate::identity::{self, docker_scope_id};
 use crate::proc;
-use crate::rules::{Classes, Facts, Rules, Stage, UnitFlags};
+use crate::rules::{Classes, Facts, Rules, Stage, UNIT_IDENTITY, UnitFlags};
 use crate::types::{
     Folder, HostHeader, HostTree, IdentNode, InstanceNode, MemberContainer, Metrics, PidMap,
-    PidSet, ProcNode, Process, UserNode,
+    PidSet, ProcNode, Process, ScopeInfo, UserNode,
 };
 
 /// One tick's processes by pid, as `proc` samples them.
@@ -818,10 +818,16 @@ fn stem_replaces_name(stem: &str, name: &str) -> bool {
 
 fn session_plumbing_place(p: &Process, ctx: &Ctx<'_>) -> Option<Place> {
     let (key, folder) = ctx.rules.session(&ctx.facts(p))?;
+    // `{unit}` names the row after the systemd unit the process sits in, so
+    // one rule makes a row per agent scope.
+    let key = match (key, ctx.judged(p).unit.as_deref()) {
+        (UNIT_IDENTITY, Some(unit)) => unit.strip_suffix(".scope").unwrap_or(unit).to_string(),
+        _ => key.to_string(),
+    };
     Some(Place {
         folder,
         uid: Some(p.uid),
-        key: key.to_string(),
+        key,
         instance: ctx.instance(p),
         member: None,
     })
@@ -1091,11 +1097,17 @@ fn assemble(
     let mut system = Vec::new();
 
     for ((folder, uid, key), bucket) in buckets {
-        let node = ident_node(&key, &bucket.pids, &bucket.members, curr, places, metrics);
+        let mut node = ident_node(&key, &bucket.pids, &bucket.members, curr, places, metrics);
+        if folder == Folder::AgentSessions {
+            node.scope = Some(scope_info(&key, &bucket.pids, curr, uid.unwrap_or(0)));
+        }
         match folder {
             Folder::System => system.push(node),
             Folder::Containers if uid.is_none() => host_containers.push(node),
-            Folder::Applications | Folder::UserServices | Folder::Containers => {
+            Folder::Applications
+            | Folder::UserServices
+            | Folder::AgentSessions
+            | Folder::Containers => {
                 let uid = uid.unwrap_or(0);
                 let user = users.entry(uid).or_insert_with(|| UserNode {
                     uid,
@@ -1105,9 +1117,36 @@ fn assemble(
                 match folder {
                     Folder::Applications => user.applications.push(node),
                     Folder::UserServices => user.user_services.push(node),
+                    Folder::AgentSessions => user.agent_sessions.push(node),
                     Folder::Containers => user.containers.push(node),
                     Folder::System => {}
                 }
+            }
+        }
+    }
+
+    for user in users.values_mut() {
+        let mut runs: HashMap<&str, u32> = HashMap::new();
+        for s in user.agent_sessions.iter().filter_map(|n| n.scope.as_ref()) {
+            for m in &s.mcp {
+                *runs.entry(m).or_default() += 1;
+            }
+        }
+        let shared: Vec<Vec<String>> = user
+            .agent_sessions
+            .iter()
+            .map(|n| {
+                n.scope
+                    .iter()
+                    .flat_map(|s| &s.mcp)
+                    .filter(|m| runs[m.as_str()] > 1)
+                    .cloned()
+                    .collect()
+            })
+            .collect();
+        for (n, shared) in user.agent_sessions.iter_mut().zip(shared) {
+            if let Some(s) = &mut n.scope {
+                s.mcp_shared = shared;
             }
         }
     }
@@ -1165,7 +1204,67 @@ fn ident_node(
         metrics: sum_metrics(pids, metrics),
         instances,
         containers: members,
+        scope: None,
     }
+}
+
+/// The scope facts for one Agent Sessions row. `bosun-cap-<pid>` is the
+/// `claude` (or freehand) process the scope was started for, so that pid
+/// missing from the scope means the scope is left over.
+fn scope_info(key: &str, pids: &[u32], curr: &Procs, uid: u32) -> ScopeInfo {
+    let anchor = key
+        .strip_prefix("bosun-cap-")
+        .and_then(|n| n.parse::<u32>().ok());
+    let (kind, anchor_alive) = match anchor {
+        Some(n) => match curr.get(&n).filter(|_| pids.contains(&n)) {
+            Some(p) => (p.comm.clone(), Some(true)),
+            None => ("bosun-cap".to_string(), Some(false)),
+        },
+        None => {
+            let kind = ["gate", "repo-ops"]
+                .into_iter()
+                .find(|k| key.starts_with(&format!("{k}-")))
+                .unwrap_or("agent");
+            (kind.to_string(), None)
+        }
+    };
+    let mut mcp: Vec<String> = pids
+        .iter()
+        .filter_map(|pid| npm_exec_package(&curr.get(pid)?.cmdline))
+        .collect();
+    mcp.sort();
+    mcp.dedup();
+    ScopeInfo {
+        kind,
+        anchor_alive,
+        label: anchor
+            .and_then(crate::bosun::session_label)
+            .or_else(|| scope_label(uid, key)),
+        mcp,
+        mcp_shared: Vec::new(),
+    }
+}
+
+/// `npm exec PKG ...` as a process title or as argv: PKG, never what follows.
+fn npm_exec_package(cmdline: &[String]) -> Option<String> {
+    let line = cmdline.join(" ");
+    let mut words = line.split_whitespace();
+    (words.next()? == "npm" && words.next()? == "exec").then_some(())?;
+    words.find(|w| !w.starts_with('-')).map(str::to_string)
+}
+
+/// The `Description=` of a transient scope when it is more than the unit name.
+fn scope_label(uid: u32, key: &str) -> Option<String> {
+    let unit = format!("{key}.scope");
+    let text = std::fs::read_to_string(crate::root::path(&format!(
+        "/run/user/{uid}/systemd/transient/{unit}"
+    )))
+    .ok()?;
+    let d = text
+        .lines()
+        .find_map(|l| l.strip_prefix("Description="))?
+        .trim();
+    (!d.is_empty() && d != unit).then(|| d.to_string())
 }
 
 fn sum_metrics(pids: &[u32], metrics: &PidMap<Metrics>) -> Metrics {
@@ -1269,6 +1368,50 @@ mod tests {
         let containers = ContainerIndex::default();
         let ctx = Ctx::new(&containers, &rules, &curr);
         raw_place(&curr[&0], &ctx)
+    }
+
+    /// A scope's own processes and its children (an MCP server, a gate's
+    /// sshd) share one Agent Sessions row named after the scope.
+    #[test]
+    fn an_agent_scope_is_one_agent_sessions_row() {
+        for (comm, scope) in [
+            ("claude", "bosun-cap-2354424.scope"),
+            ("node", "bosun-cap-2354424.scope"),
+            ("sshd", "gate-1153288-62f3882c.scope"),
+            ("bun", "repo-ops-3916314.scope"),
+        ] {
+            let place = place_alone(Process {
+                comm: comm.into(),
+                uid: 1000,
+                cgroup: format!("0::/user.slice/user-1000.slice/user@1000.service/{scope}").into(),
+                ..Process::default()
+            });
+            assert_eq!(place.folder, Folder::AgentSessions, "{comm} in {scope}");
+            assert_eq!(place.key, scope.trim_end_matches(".scope"));
+        }
+    }
+
+    /// The package is kept and the arguments after it (an API key) are not,
+    /// whether npm retitled the process into one string or left argv alone.
+    #[test]
+    fn an_npm_exec_server_is_named_by_package_only() {
+        let argv = |a: &[&str]| a.iter().map(ToString::to_string).collect::<Vec<_>>();
+        for line in [
+            argv(&["npm exec @upstash/context7-mcp --api-key sk-secret"]),
+            argv(&[
+                "npm",
+                "exec",
+                "@upstash/context7-mcp",
+                "--api-key",
+                "sk-secret",
+            ]),
+        ] {
+            assert_eq!(
+                super::npm_exec_package(&line).as_deref(),
+                Some("@upstash/context7-mcp")
+            );
+        }
+        assert_eq!(super::npm_exec_package(&argv(&["node", "server.js"])), None);
     }
 
     #[test]

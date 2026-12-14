@@ -13,7 +13,7 @@
 ## Highlights
 
 - Linux process tree from `/proc` and DRM fdinfo: **Host → User (Applications,
-  User Services, Containers) → System**
+  User Services, Agent Sessions, Containers) → System**
 - Observe-only; blank metrics on `EACCES`
 - Docker/Podman workloads never bill to `dockerd`
 

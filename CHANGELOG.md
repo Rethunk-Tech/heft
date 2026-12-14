@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.14.0 - 2026-12-14
+## [Unreleased]
+
+## [0.14.0] - 2026-12-14
 
 ### Added
 
@@ -20,7 +22,7 @@
 
 - serde_json 1.0.157 fixes RUSTSEC-2026-0649 (RawValue from a map skipped JSON validation) and RUSTSEC-2026-0650 (stack overflow on deeply nested input).
 
-## 0.13.1 - 2026-12-05
+## [0.13.1] - 2026-12-05
 
 ### Fixed
 
@@ -35,7 +37,7 @@
 - `release.sh publish` stops when a release checksum is missing instead of writing an empty sum into `heft-bin`.
 - The `heft-bin` AUR package names its x86_64 download `heft-$pkgver-x86_64` again, so `.SRCINFO` does not depend on the machine that generated it.
 
-## 0.13.0 - 2026-11-21
+## [0.13.0] - 2026-11-21
 
 ### Added
 
@@ -47,19 +49,19 @@
 - A rule's `cwd` match sees a leading home directory as `~/`, and only a leading one, without leaking the real path.
 - A reused pid's lifetime CPU counters are no longer billed as one interval.
 
-## 0.12.6 - 2026-11-08
+## [0.12.6] - 2026-11-08
 
 ### Fixed
 
 - On Ctrl-C the terminal is restored on the drawing thread, so no stray frame lands after heft exits.
 
-## 0.12.5 - 2026-10-19
+## [0.12.5] - 2026-10-19
 
 ### Fixed
 
 - `--trend auto` bounds its terminal capability probe, so a terminal that never answers on stdin no longer stalls startup.
 
-## 0.12.4 - 2026-10-18
+## [0.12.4] - 2026-10-18
 
 ### Added
 
@@ -90,7 +92,7 @@
 - A failed container list GET keeps the last index; inspects that failed are
   retried on the next relist.
 
-## 0.12.3 - 2026-10-17
+## [0.12.3] - 2026-10-17
 
 ### Added
 
@@ -128,7 +130,7 @@
   was folded into the row of the user who ran `su`; it is now its own row under
   its real uid, which is also what `--json` reports.
 
-## 0.12.2 - 2026-10-09
+## [0.12.2] - 2026-10-09
 
 ### Added
 
@@ -165,7 +167,7 @@
 - `view.json` is written atomically via rename, so an interrupted save cannot
   leave a truncated file.
 
-## 0.12.1 - 2026-09-19
+## [0.12.1] - 2026-09-19
 
 ### Added
 
@@ -217,7 +219,7 @@
   ledgers; `PIDFD_GET_INFO`'s kernel version and the PSS skip bound in
   HUMANS.md are corrected.
 
-## 0.12.0 - 2026-09-16
+## [0.12.0] - 2026-09-16
 
 ### Changed
 
@@ -253,14 +255,14 @@
 - `rtk` is a launcher, so what it runs bills to the app above it; `rustc`
   bills to the `cargo` that started it.
 
-## 0.11.1 - 2026-09-13
+## [0.11.1] - 2026-09-13
 
 ### Added
 
 - `[` `]` change the sort column, like `Shift-←` `Shift-→`, for terminals
   that never pass Shift-arrows through (Konsole, the Linux console, rxvt).
 
-## 0.11.0 - 2026-09-13
+## [0.11.0] - 2026-09-13
 
 ### Changed
 
@@ -362,7 +364,7 @@
   `--filter` and `--pss-interval` statements.
 - HUMANS.md says which GPU drivers and fdinfo names heft reads.
 
-## 0.10.1 - 2026-09-13
+## [0.10.1] - 2026-09-13
 
 ### Added
 
@@ -401,7 +403,7 @@
 - AGENTS.md records why the grouping.json warning stays, the clippy lint
   contract, and the bench commands. CONTRIBUTING.md lists the cargo-deny gates.
 
-## 0.10.0 - 2026-09-13
+## [0.10.0] - 2026-09-13
 
 ### Added
 
@@ -423,7 +425,7 @@
   placement rule (the table under 0.11.0, Removed); heft warns while the
   file exists.
 
-## 0.9.0 - 2026-09-12
+## [0.9.0] - 2026-09-12
 
 ### Added
 
@@ -437,13 +439,13 @@
 - Trinity (TDE): apps tdeinit launches get their own rows, and the session
   itself is one `tdeinit` row under User Services.
 
-## 0.8.1 - 2026-09-12
+## [0.8.1] - 2026-09-12
 
 ### Changed
 
 - TREND stops at 30 cells; spare width goes to NAME.
 
-## 0.8.0 - 2026-09-12
+## [0.8.0] - 2026-09-12
 
 ### Added
 
@@ -480,7 +482,7 @@
 
 - The `D` column, its `dstate` label and the JSON `d_state_procs` field.
 
-## 0.7.0 - 2026-09-12
+## [0.7.0] - 2026-09-12
 
 ### Added
 
@@ -509,7 +511,7 @@
 - TREND uses one scale per frame (100 for percentages, else the heaviest
   entry) instead of each row's own peak.
 
-## 0.6.2 - 2026-09-12
+## [0.6.2] - 2026-09-12
 
 ### Added
 
@@ -521,7 +523,7 @@
 - VRAM and GTT segments and the collapsed marker use glyphs a legacy font
   has (`▀`, `▄`, `►`). `▶` could also render double-width as an emoji.
 
-## 0.6.1 - 2026-09-12
+## [0.6.1] - 2026-09-12
 
 ### Added
 
@@ -533,7 +535,7 @@
   `drm-memory-*`. heft now takes the first of `drm-resident-*`,
   `drm-total-*`, `drm-memory-*`.
 
-## 0.6.0 - 2026-09-09
+## [0.6.0] - 2026-09-09
 
 ### Added
 
@@ -570,7 +572,7 @@
 - No crates.io package, deliberately; `cargo install --git` works.
 - GPU columns read only `amdgpu`, `i915` and `xe`.
 
-## 0.5.0 - 2026-09-08
+## [0.5.0] - 2026-09-08
 
 ### Added
 
@@ -604,7 +606,7 @@
 - The help overlay's arrows follow `--glyphs`.
 - A mixed-case `.AppImage` launcher bills to its payload.
 
-## 0.4.0 - 2026-09-07
+## [0.4.0] - 2026-09-07
 
 ### Added
 
@@ -630,7 +632,7 @@
 - The terminal is restored on panic and on `SIGTERM`, `SIGHUP` and `SIGQUIT`.
 - Non-ASCII systemd unit names no longer render as mojibake.
 
-## 0.3.0 - 2026-09-06
+## [0.3.0] - 2026-09-06
 
 ### Added
 
@@ -649,7 +651,7 @@
 
 - `heft --once | head` and `heft --json | head` exit quietly.
 
-## 0.2.0 - 2026-09-06
+## [0.2.0] - 2026-09-06
 
 ### Added
 
@@ -671,7 +673,7 @@
 
 - A crash helper under a temp mount no longer becomes a row titled `mount`.
 
-## 0.1.0 - 2026-09-06
+## [0.1.0] - 2026-09-06
 
 First release.
 

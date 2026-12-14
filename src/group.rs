@@ -709,6 +709,7 @@ fn system_place(p: &Process, ctx: &Ctx<'_>) -> Place {
             && identity::in_user_slice(&q.cgroup)
             && !ctx.judged(q).unit_flags.contains(UnitFlags::SERVICE)
             && classify::name_ref(q).eq_ignore_ascii_case(&key)
+            && direct_place(q, ctx).is_none_or(|pl| pl.folder == Folder::Applications)
     }) {
         return Place {
             folder: Folder::Applications,
@@ -1412,6 +1413,40 @@ mod tests {
             );
         }
         assert_eq!(super::npm_exec_package(&argv(&["node", "server.js"])), None);
+    }
+
+    /// A scope's `sshd` is an Agent Sessions row, so it is no peer for the
+    /// system `sshd.service` listener, which stays on System.
+    #[test]
+    fn a_system_listener_does_not_follow_an_agent_scope_s_namesake() {
+        let user = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/gate-1-ab.scope";
+        let curr = PidMap::from_iter([
+            (
+                1,
+                Process {
+                    pid: 1,
+                    comm: "sshd".into(),
+                    uid: 0,
+                    cgroup: "0::/system.slice/sshd.service".into(),
+                    ..Process::default()
+                },
+            ),
+            (
+                2,
+                Process {
+                    pid: 2,
+                    comm: "sshd".into(),
+                    uid: 1000,
+                    cgroup: user.into(),
+                    ..Process::default()
+                },
+            ),
+        ]);
+        let rules = Rules::builtin();
+        let containers = ContainerIndex::default();
+        let ctx = Ctx::new(&containers, &rules, &curr);
+        assert_eq!(raw_place(&curr[&1], &ctx).folder, Folder::System);
+        assert_eq!(raw_place(&curr[&2], &ctx).folder, Folder::AgentSessions);
     }
 
     #[test]

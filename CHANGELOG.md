@@ -2,7 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- Agent Sessions folder under each user: every process of a `bosun-cap-*`, `gate-*` or `repo-ops-*` systemd scope is one row, named after the scope. A `{unit}` session identity and an `agent_sessions` folder let a rule do the same for other scopes.
+- An Agent Sessions row says what its scope is (`claude`, `gate`, `repo-ops`) or `orphaned` when a `bosun-cap-<pid>` scope no longer holds that pid. With `bosun` on `PATH`, the board's session name and state replace it, refreshed every 15 s without blocking a sample.
+- `--json` carries `scope` on Agent Sessions rows: `kind`, `anchor_alive`, `label`, `mcp` (`npm exec` packages, never their arguments) and `mcp_shared`.
+- Fold rules for `gnome-control-center` providers, `dconf-service`, `gnome-remote-desktop`, `gnome-browser-connector`, a session `dbus-daemon`, podman's `catatonit`, and the gpg agents a D-Bus service starts.
+
+### Changed
+
+- The TUI draws a row's processes directly under it when its only instance is named after the row's own unit.
+
 ### Fixed
+
+- A system `sshd.service` no longer bills to a user's Applications because a scope holds a process named `sshd`.
+- A Chromium that moved into its own scope stays with the agent session that launched it, renderers included.
 
 - serde_json 1.0.157 fixes RUSTSEC-2026-0649 (RawValue from a map skipped JSON validation) and RUSTSEC-2026-0650 (stack overflow on deeply nested input).
 

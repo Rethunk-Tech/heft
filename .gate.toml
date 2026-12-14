@@ -8,6 +8,10 @@
 
 # --locked fails rather than silently updating Cargo.lock, which is the whole
 # point of running it in a gate.
+# rgit release's hook commits only the AUR package files; no gate reads them,
+# so a land of those commits reuses the release commit's pass.
+inert = ["packaging/aur/*/PKGBUILD", "packaging/aur/*/.SRCINFO"]
+
 [gates.build]
 run = "cargo build --locked"
 

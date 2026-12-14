@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- GitHub release notes are the tag message body, without the tag's signature block.
+
 ## [0.14.0] - 2026-12-14
 
 ### Added

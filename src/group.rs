@@ -266,6 +266,19 @@ fn compute_place(
     if let Some(place) = direct_place(p, ctx) {
         return place;
     }
+    // Chromium moves itself into a scope of its own, out of the agent scope
+    // that started it. Its parent chain still leads back there, and so does
+    // every renderer under it.
+    if ctx.judged(p).unit_flags.contains(UnitFlags::LYING)
+        && let Some(place) = resolve_one(p.ppid, curr, ctx, memo, walking, depth + 1)
+        && place.folder == Folder::AgentSessions
+        && place.uid == Some(p.uid)
+    {
+        return Place {
+            instance: ctx.instance(p),
+            ..place
+        };
+    }
     let place = fold_place(p, curr, ctx, memo, walking, depth);
     if place.uid.is_some_and(|uid| uid != p.uid) {
         return user_place(p, ctx);
@@ -1447,6 +1460,47 @@ mod tests {
         let ctx = Ctx::new(&containers, &rules, &curr);
         assert_eq!(raw_place(&curr[&1], &ctx).folder, Folder::System);
         assert_eq!(raw_place(&curr[&2], &ctx).folder, Folder::AgentSessions);
+    }
+
+    /// Chromium's own `app-org.chromium.Chromium-N.scope` is outside the agent
+    /// scope that launched it; the parent in that scope still owns it, and
+    /// its renderers follow it.
+    #[test]
+    fn a_browser_that_left_its_agent_scope_stays_with_the_agent() {
+        let base = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/";
+        let proc = |pid, ppid, comm: &str, scope: &str| {
+            (
+                pid,
+                Process {
+                    pid,
+                    ppid,
+                    comm: comm.into(),
+                    uid: 1000,
+                    cgroup: format!("{base}{scope}").into(),
+                    ..Process::default()
+                },
+            )
+        };
+        let curr = PidMap::from_iter([
+            proc(1, 0, "bash", "bosun-cap-7.scope"),
+            proc(2, 1, "chromium-browse", "app-org.chromium.Chromium-2.scope"),
+            proc(3, 2, "chromium-browse", "app-org.chromium.Chromium-2.scope"),
+        ]);
+        let rules = Rules::builtin();
+        let containers = ContainerIndex::default();
+        let ctx = Ctx::new(&containers, &rules, &curr);
+        for pid in [2, 3] {
+            let place = super::compute_place(
+                &curr[&pid],
+                &curr,
+                &ctx,
+                &mut PidMap::default(),
+                &mut Default::default(),
+                0,
+            );
+            assert_eq!(place.folder, Folder::AgentSessions, "pid {pid}");
+            assert_eq!(place.key, "bosun-cap-7");
+        }
     }
 
     #[test]

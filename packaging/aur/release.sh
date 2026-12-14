@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Release heft and publish it to the AUR from this machine.
+# Publish a heft release to the AUR from this machine. `rgit release vX.Y.Z`
+# runs it as its release hook (.rgit.toml) once the tag is pushed, with
+# RGIT_RELEASE_VERSION and RGIT_RELEASE_TAG set, and lands the commits it makes.
 #
-#   release.sh tag <version>      bump, commit, tag, and point `heft` at the tag
-#   release.sh publish <version>  push the tag, publish `heft`, wait for the
-#                                 release run, publish `heft-bin`, push main
-#
-# `publish` is safe to re-run after a failed release run: every step it repeats
-# is a no-op once done.
+# Points `heft` at the tag, publishes it, waits for the release run, fills
+# `heft-bin` from the published sums and publishes that. A rerun of the same
+# `rgit release` resumes here: every step is a no-op once done.
 #
 # The `heft` checksum cannot live in the tagged commit: makepkg checksums a git
 # source over the tagged tree, and the PKGBUILD is part of that tree. So the
@@ -17,14 +16,12 @@
 # names its two package bases and never iterates over the account's repos.
 set -euo pipefail
 
-cmd=${1:-}
-version=${2:-}
-version=${version#v}
-[[ $cmd =~ ^(tag|publish)$ && $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-  echo "usage: ${0##*/} tag|publish <version>" >&2
+version=${RGIT_RELEASE_VERSION:-}
+tag=${RGIT_RELEASE_TAG:-}
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $tag == "v$version" ]] || {
+  echo "${0##*/}: run by rgit release (RGIT_RELEASE_VERSION, RGIT_RELEASE_TAG unset or malformed)" >&2
   exit 2
 }
-tag="v$version"
 repo=Rethunk-Tech/heft
 root=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 aur="$root/packaging/aur"
@@ -81,36 +78,21 @@ aur_push() {
   rm -rf -- "$work"
 }
 
-tag_release() {
-  [[ $(git rev-parse --abbrev-ref HEAD) == main ]] || die "not on main"
-  git diff --quiet HEAD || die "uncommitted changes"
-  git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "$tag already exists"
-  grep -q '^## \[Unreleased\]$' CHANGELOG.md || die "CHANGELOG.md has no '## [Unreleased]' section"
-
-  sed -i "s/^## \[Unreleased\]$/## $version - $(date -u +%F)/" CHANGELOG.md
-  sed -i "0,/^version = .*/s//version = \"$version\"/" Cargo.toml
-  cargo update --offline --workspace --quiet
-  git add CHANGELOG.md Cargo.toml Cargo.lock
-  git commit -q -m "chore(release): heft $version"
-  git tag -a "$tag" -m "heft $version"
-
+point_heft() {
   set_pkgver heft
-  # A later source= wins, so the sum comes from the local tag, before it is pushed.
+  # A later source= wins, so the sum comes from the local tag.
   local sum
   sum=$(in_arch heft "echo 'source=(\"heft::git+file:///repo#tag=$tag\")' >>PKGBUILD && makepkg -g" |
     sed -n "s/^sha256sums=('\([^']*\)')$/\1/p")
   set_sum sha256sums "$(hex64 "$sum")" "$aur/heft/PKGBUILD"
   srcinfo heft
   git add "$aur/heft"
-  git commit -q -m "chore(aur): heft $version"
-  echo "tagged $tag; next: ${0##*/} publish $version"
+  git diff --cached --quiet || git commit -q -m "chore(aur): heft $version"
 }
 
 publish() {
-  git rev-parse -q --verify "refs/tags/$tag" >/dev/null || die "no tag $tag; run: ${0##*/} tag $version"
-  grep -q "^pkgver=$version$" "$aur/heft/PKGBUILD" || die "packaging/aur/heft is not at $version"
-
-  git push -q origin "refs/tags/$tag"
+  git rev-parse -q --verify "refs/tags/$tag" >/dev/null || die "no tag $tag"
+  point_heft
   aur_push heft
 
   local sha run=""
@@ -139,14 +121,7 @@ publish() {
   srcinfo heft-bin
   git add "$aur/heft-bin"
   git diff --cached --quiet || git commit -q -m "chore(aur): heft-bin $version"
-
-  echo "pushing main:"
-  git log --oneline '@{u}..HEAD'
-  git push -q origin main
   aur_push heft-bin
 }
 
-case $cmd in
-  tag) tag_release ;;
-  publish) publish ;;
-esac
+publish

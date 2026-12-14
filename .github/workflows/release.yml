@@ -184,7 +184,7 @@ jobs:
             exit 0
           fi
           notes_file=$RUNNER_TEMP/release-notes
-          git tag --list --format='%(contents)' "$TAG" >"$notes_file"
+          git tag --list --format='%(contents:body)' "$TAG" >"$notes_file"
           if [ ! -s "$notes_file" ]; then
             git log -1 --format=%s >"$notes_file"
           fi

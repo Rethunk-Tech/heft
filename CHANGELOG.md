@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- The shared Freehand web daemon in its own `bosun-cap-<pid>` scope is tagged `freehand-web`, not shown as one more session by its `python` process name.
 - GitHub release notes are the tag message body, without the tag's signature block.
 
 ## [0.14.0] - 2026-12-14

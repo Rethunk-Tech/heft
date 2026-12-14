@@ -1231,6 +1231,7 @@ fn scope_info(key: &str, pids: &[u32], curr: &Procs, uid: u32) -> ScopeInfo {
         .and_then(|n| n.parse::<u32>().ok());
     let (kind, anchor_alive) = match anchor {
         Some(n) => match curr.get(&n).filter(|_| pids.contains(&n)) {
+            Some(p) if is_freehand_web(&p.cmdline) => ("freehand-web".to_string(), Some(true)),
             Some(p) => (p.comm.clone(), Some(true)),
             None => ("bosun-cap".to_string(), Some(false)),
         },
@@ -1257,6 +1258,14 @@ fn scope_info(key: &str, pids: &[u32], curr: &Procs, uid: u32) -> ScopeInfo {
         mcp,
         mcp_shared: Vec::new(),
     }
+}
+
+/// bosun caps the shared `freehand web --daemon` in a `bosun-cap-<pid>` scope
+/// of its own: it serves every Freehand session and is none of them.
+fn is_freehand_web(cmdline: &[String]) -> bool {
+    let line = cmdline.join(" ");
+    let words: Vec<&str> = line.split_whitespace().collect();
+    words.windows(2).any(|w| w == ["freehand", "web"]) && words.contains(&"--daemon")
 }
 
 /// `npm exec PKG ...` as a process title or as argv: PKG, never what follows.
@@ -1403,6 +1412,25 @@ mod tests {
             assert_eq!(place.folder, Folder::AgentSessions, "{comm} in {scope}");
             assert_eq!(place.key, scope.trim_end_matches(".scope"));
         }
+    }
+
+    /// The Freehand web daemon is tagged as itself, whether launched as a
+    /// script or as `python -m freehand`; a Freehand turn is not.
+    #[test]
+    fn the_freehand_web_daemon_is_tagged_as_itself() {
+        let argv = |a: &[&str]| a.iter().map(ToString::to_string).collect::<Vec<_>>();
+        assert!(super::is_freehand_web(&argv(&[
+            "/home/u/.local/share/uv/tools/freehand-ai/bin/python",
+            "-m",
+            "freehand",
+            "web",
+            "--daemon",
+        ])));
+        assert!(super::is_freehand_web(&argv(&[
+            "freehand", "web", "--daemon"
+        ])));
+        assert!(!super::is_freehand_web(&argv(&["freehand", "-p", "web"])));
+        assert!(!super::is_freehand_web(&argv(&["freehand", "web"])));
     }
 
     /// The package is kept and the arguments after it (an API key) are not,

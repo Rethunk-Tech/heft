@@ -191,7 +191,8 @@ Formulas and bar layout: [AGENTS.md](AGENTS.md#sampler).
   `gate-*.scope` or `repo-ops-*.scope` is one row named after the scope.
   `15-agent-sessions.json`; a session rule's `identity` of `{unit}` makes the
   row name the unit, and `folder` may be `agent_sessions`. Collapsed on start.
-  The row title carries the anchor's kind (`claude`, `python3.12`, `gate`),
+  The row title carries the anchor's kind (`claude`, `python3.12`, `gate`,
+  `freehand-web` for the shared Freehand web daemon bosun caps in a scope),
   or `orphaned` when a `bosun-cap-<pid>` scope no longer holds that pid. With
   `bosun` on `PATH`, `bosun api GET /api/board` supplies the session name and
   state (refreshed every 15 s, never blocking a sample); a unit `Description=`

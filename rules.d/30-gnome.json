@@ -1,7 +1,7 @@
 {
   "stage": "session",
   "rules": [
-    { "id": "gnome-shell", "match": { "any": [ { "name_prefix": ["gdm-", "gnome-session", "gnome-keyring", "gnome-shell-"] }, { "name": ["gnome-calendar", "gnome-clocks", "xwayland", "mutter-x11-frames"] }, { "cgroup_contains": "org.mozilla.firefox.searchprovider@" }, { "exe_contains": "gnome-control-center-search-provider" }, { "all": [ { "name": ["gjs", "gjs-console"] }, { "arg_contains": ["gnome-shell", "org.gnome.shell"] } ] } ] }, "identity": "gnome-shell", "folder": "user_services" },
+    { "id": "gnome-shell", "match": { "any": [ { "name_prefix": ["gdm-", "gnome-session", "gnome-keyring", "gnome-shell-"] }, { "name": ["gnome-calendar", "gnome-clocks", "xwayland", "mutter-x11-frames"] }, { "cgroup_contains": "org.mozilla.firefox.searchprovider@" }, { "name_prefix": "gnome-control-center-" }, { "all": [ { "name": ["gjs", "gjs-console"] }, { "arg_contains": ["gnome-shell", "org.gnome.shell"] } ] } ] }, "identity": "gnome-shell", "folder": "user_services" },
     { "id": "dconf", "match": { "name": "dconf-service" }, "identity": "dconf-service", "folder": "user_services" },
     { "id": "gnome-remote-desktop", "match": { "name_prefix": "gnome-remote-desk" }, "identity": "gnome-remote-desktop", "folder": "user_services" },
     { "id": "goa", "match": { "name_prefix": "goa-" }, "identity": "goa-daemon", "folder": "user_services" },
@@ -19,6 +19,7 @@
     { "comm": "mutter-x11-fram", "exe": "/usr/libexec/mutter-x11-frames", "expect": { "identity": "gnome-shell", "rule": "gnome-shell" } },
     { "comm": "gjs-console", "exe": "/usr/bin/gjs-console", "cmdline": ["gjs", "/home/u/my-app.js"], "expect": null },
     { "comm": "gnome-control-c", "exe": "/usr/libexec/gnome-control-center-search-provider", "expect": { "identity": "gnome-shell", "rule": "gnome-shell" } },
+    { "comm": "gnome-control-c", "exe": "/usr/libexec/gnome-control-center-global-shortcuts-provider", "expect": { "identity": "gnome-shell", "rule": "gnome-shell" } },
     { "comm": "gnome-control-c", "exe": "/usr/bin/gnome-control-center", "expect": null },
     { "comm": "dconf-service", "exe": "/usr/libexec/dconf-service", "expect": { "identity": "dconf-service", "rule": "dconf" } },
     { "comm": "gnome-remote-de", "exe": "/usr/libexec/gnome-remote-desktop-daemon", "expect": { "identity": "gnome-remote-desktop", "rule": "gnome-remote-desktop" } },

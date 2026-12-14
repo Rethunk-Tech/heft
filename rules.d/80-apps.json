@@ -3,7 +3,9 @@
   "rules": [
     { "id": "p11-kit", "match": { "name_prefix": "p11-kit" }, "identity": "p11-kit", "folder": "user_services" },
     { "id": "gcr-ssh-agent", "match": { "any": [ { "name_prefix": "gcr-ssh-agent" }, { "all": [ { "name": "ssh-agent" }, { "cgroup_contains": "gcr-ssh-agent" } ] } ] }, "identity": "gcr-ssh-agent", "folder": "user_services" },
-    { "id": "abrt-applet", "match": { "name": "abrt-applet" }, "identity": "abrt-applet", "folder": "user_services" }
+    { "id": "abrt-applet", "match": { "name": "abrt-applet" }, "identity": "abrt-applet", "folder": "user_services" },
+    { "id": "gpg-agent", "match": { "all": [ { "name": ["gpg-agent", "scdaemon", "keyboxd", "dirmngr"] }, { "unit_prefix": "dbus-" }, { "unit_suffix": ".service" } ] }, "identity": "gpg-agent", "folder": "user_services" },
+    { "id": "podman-pause", "match": { "all": [ { "name": "catatonit" }, { "unit_prefix": "podman-pause-" } ] }, "identity": "podman-pause", "folder": "user_services" }
   ],
   "examples": [
     { "comm": "p11-kit-server", "exe": "/usr/libexec/p11-kit/p11-kit-server", "expect": { "identity": "p11-kit", "rule": "p11-kit" } },
@@ -12,6 +14,10 @@
     { "comm": "ssh-agent", "exe": "/usr/bin/ssh-agent", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/gcr-ssh-agent.service", "expect": { "identity": "gcr-ssh-agent", "rule": "gcr-ssh-agent" } },
     { "comm": "ssh-agent", "exe": "/usr/bin/ssh-agent", "cmdline": ["/usr/bin/ssh-agent"], "expect": null },
     { "comm": "abrt-applet", "exe": "/usr/bin/abrt-applet", "cmdline": ["/usr/bin/abrt-applet", "--gapplication-service"], "expect": { "identity": "abrt-applet", "rule": "abrt-applet" } },
+    { "comm": "keyboxd", "exe": "/usr/bin/keyboxd", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/dbus-:1.3-org.gnome.seahorse.Application@0.service", "expect": { "identity": "gpg-agent", "rule": "gpg-agent" } },
+    { "comm": "scdaemon", "exe": "/usr/libexec/scdaemon", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/dbus-:1.3-org.gnome.seahorse.Application@0.service", "expect": { "identity": "gpg-agent", "rule": "gpg-agent" } },
+    { "comm": "catatonit", "exe": "/usr/bin/catatonit", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/user.slice/podman-pause-83dbe1e1.scope", "expect": { "identity": "podman-pause", "rule": "podman-pause" } },
+    { "comm": "catatonit", "exe": "/usr/bin/catatonit", "expect": null },
     { "comm": "gnome-abrt", "exe": "/usr/bin/gnome-abrt", "expect": null },
     { "comm": "vivaldi-bin", "exe": "/usr/bin/vivaldi-bin", "expect": null },
     { "comm": "claude", "exe": "/usr/bin/claude", "expect": null },

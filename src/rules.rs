@@ -1278,7 +1278,7 @@ mod tests {
         let r = rules.report(&Rules::builtin());
         assert_eq!(r.failed, 0, "{}", r.lines.join("\n"));
         assert!(r.lines.is_empty(), "{}", r.lines.join("\n"));
-        assert_eq!(r.examples, 173);
+        assert_eq!(r.examples, 180);
     }
 
     /// Every variant of a derived enum, by index: serde deserializes one from
@@ -2011,7 +2011,7 @@ mod tests {
             r.lines
         );
         assert!(r.lines.iter().any(|l| l.starts_with("91-b.json (xdg): ")));
-        assert_eq!(r.examples, 174);
+        assert_eq!(r.examples, 181);
         assert_eq!(r.files, 16, "every loaded file plus the malformed one");
     }
 

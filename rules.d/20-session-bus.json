@@ -1,10 +1,13 @@
 {
   "stage": "session",
   "rules": [
-    { "id": "dbus-broker", "match": { "name_prefix": "dbus-broker" }, "identity": "dbus-broker", "folder": "user_services" }
+    { "id": "dbus-broker", "match": { "name_prefix": "dbus-broker" }, "identity": "dbus-broker", "folder": "user_services" },
+    { "id": "dbus-daemon", "match": { "all": [ { "name": "dbus-daemon" }, { "cgroup_contains": "user@" }, { "not": { "unit_prefix": "app-" } } ] }, "identity": "dbus-daemon", "folder": "user_services" }
   ],
   "examples": [
     { "comm": "dbus-broker-launch", "exe": "/usr/bin/dbus-broker-launch", "cmdline": ["dbus-broker-launch", "--scope", "user"], "expect": { "identity": "dbus-broker", "rule": "dbus-broker" } },
-    { "comm": "dbus-daemon", "exe": "/usr/bin/dbus-daemon", "expect": null }
+    { "comm": "dbus-daemon", "exe": "/usr/bin/dbus-daemon", "expect": null },
+    { "comm": "dbus-daemon", "exe": "/usr/bin/dbus-daemon", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/run-p1889098-i10294443.scope", "expect": { "identity": "dbus-daemon", "rule": "dbus-daemon" } },
+    { "comm": "dbus-daemon", "exe": "/usr/bin/dbus-daemon", "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-ghostty-1.scope", "expect": null }
   ]
 }

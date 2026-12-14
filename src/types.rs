@@ -391,6 +391,18 @@ pub struct ScopeInfo {
 }
 
 impl IdentNode {
+    /// One instance whose key is this row's id plus its unit suffix, which
+    /// says nothing the row does not. A key that adds something (an app's
+    /// scope, a `pgid:`) or a second instance still gets its own row.
+    pub(crate) fn lone_instance_repeats_id(&self) -> bool {
+        let [inst] = self.instances.as_slice() else {
+            return false;
+        };
+        inst.key
+            .strip_prefix(&self.id)
+            .is_some_and(|rest| matches!(rest, "" | ".scope" | ".service"))
+    }
+
     /// The row name every surface draws: an agent scope says what it is and
     /// whether it was left behind.
     pub(crate) fn title(&self) -> String {

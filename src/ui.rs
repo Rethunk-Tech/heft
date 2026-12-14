@@ -599,6 +599,13 @@ fn push_folder(
         }
         for inst in &ident.instances {
             let sid = format!("{iid}/i/{}", inst.key);
+            // The row's only instance is named after the unit the row already
+            // names: its processes go directly under the row. The id is
+            // unchanged, so a pid still resolves to its row.
+            if ident.lone_instance_repeats_id() {
+                push_procs(rows, expand, depth + 2, &sid, &inst.processes, deep);
+                continue;
+            }
             rows.push(Flat {
                 id: sid.clone(),
                 depth: depth + 2,

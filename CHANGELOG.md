@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-15
+
 ### Fixed
 
 - The shared Freehand web daemon in its own `bosun-cap-<pid>` scope is tagged `freehand-web`, not shown as one more session by its `python` process name.

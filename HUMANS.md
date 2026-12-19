@@ -31,6 +31,12 @@ install -Dm644 /tmp/heft-assets/heft.fish ~/.config/fish/completions/heft.fish
 install -Dm644 /tmp/heft-assets/heft.1    ~/.local/share/man/man1/heft.1
 ```
 
+From a checkout, `make install` builds with `cargo build --release --locked` and installs the binary, completions and man page under `PREFIX` (default `~/.local`):
+
+```sh
+make install
+```
+
 ```sh
 gh attestation verify heft-x86_64-unknown-linux-musl --repo Rethunk-Tech/heft
 ```

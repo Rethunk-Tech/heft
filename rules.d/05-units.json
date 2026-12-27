@@ -10,6 +10,7 @@
     { "unit": "dbus-:1.2-org.gnome.Nautilus@250.service", "expect": { "flags": ["lying", "service"] } },
     { "unit": "flatpak-session-helper.service", "expect": { "flags": ["lying", "service"], "rules": ["lying", "service"] } },
     { "unit": "run-p952578-i809767362.scope", "expect": { "flags": ["lying"] } },
+    { "unit": "bosun-scan-257165-44.scope", "expect": { "flags": ["lying"] } },
     { "unit": "dbus-broker.service", "expect": { "flags": ["service"] } },
     { "unit": "syncthing.service", "expect": { "flags": ["service"] } },
     { "unit": "org.gnome.Shell@user.service", "expect": { "flags": ["service"] } },

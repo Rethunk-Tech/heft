@@ -9,7 +9,7 @@
 //! What the built-in files encode:
 //!
 //! - `05-units.json` flags a unit `lying` for terminal transients, Chromium
-//!   toolkit scopes (`org.chromium.chromium`), `dbus:` activation, `run-u*`/`run-p*`/`run-r*` and
+//!   toolkit scopes (`org.chromium.chromium`), `dbus:` activation, `run-u*`/`run-p*`/`run-r*`, `bosun-scan-*` and
 //!   `flatpak-session-helper`; a lying unit gives no unit-based identity, and
 //!   `identity::instance_key` falls back to `pgid`.
 //! - The `session` stage (`20-session-bus.json` to `80-apps.json`) groups User
@@ -1278,7 +1278,7 @@ mod tests {
         let r = rules.report(&Rules::builtin());
         assert_eq!(r.failed, 0, "{}", r.lines.join("\n"));
         assert!(r.lines.is_empty(), "{}", r.lines.join("\n"));
-        assert_eq!(r.examples, 182);
+        assert_eq!(r.examples, 183);
     }
 
     /// Every variant of a derived enum, by index: serde deserializes one from
@@ -2011,7 +2011,7 @@ mod tests {
             r.lines
         );
         assert!(r.lines.iter().any(|l| l.starts_with("91-b.json (xdg): ")));
-        assert_eq!(r.examples, 183);
+        assert_eq!(r.examples, 184);
         assert_eq!(r.files, 16, "every loaded file plus the malformed one");
     }
 

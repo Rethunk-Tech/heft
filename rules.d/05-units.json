@@ -1,7 +1,7 @@
 {
   "stage": "unit",
   "rules": [
-    { "id": "lying", "match": { "any": [ { "unit_contains": ["-transient-", "org.chromium.chromium"] }, { "unit_prefix": ["dbus:", "dbus-:", "run-u", "run-p", "run-r", "flatpak-session-helper"] } ] }, "flags": ["lying"] },
+    { "id": "lying", "match": { "any": [ { "unit_contains": ["-transient-", "org.chromium.chromium"] }, { "unit_prefix": ["dbus:", "dbus-:", "run-u", "run-p", "run-r", "bosun-scan-", "flatpak-session-helper"] } ] }, "flags": ["lying"] },
     { "id": "service", "match": { "any": [ { "unit": "init.scope" }, { "all": [ { "unit_suffix": ".service" }, { "not": { "unit_prefix": "app-" } } ] } ] }, "flags": ["service"] }
   ],
   "examples": [

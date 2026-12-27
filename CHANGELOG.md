@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `systemd-run` scopes (`run-p*`, `run-r*`, `bosun-scan-*`) no longer each get their own Applications row named after the scope.
+
 ## [0.14.1] - 2026-12-15
 
 ### Fixed

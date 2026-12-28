@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Rethunk-Tech/gh-actions/setup-rust@f0d929d6021298eb90360c8630c208e854957def # v1.39
+      - uses: Rethunk-Tech/gh-actions/setup-rust@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           toolchain: stable
       # This job is `gate --list` / `.gate.toml`. fmt, clippy and test used to
@@ -137,7 +137,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Rethunk-Tech/gh-actions/setup-rust@f0d929d6021298eb90360c8630c208e854957def # v1.39
+      - uses: Rethunk-Tech/gh-actions/setup-rust@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           toolchain: stable
           targets: aarch64-unknown-linux-gnu
@@ -153,7 +153,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Rethunk-Tech/gh-actions/setup-rust@f0d929d6021298eb90360c8630c208e854957def # v1.39
+      - uses: Rethunk-Tech/gh-actions/setup-rust@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           toolchain: "1.98"
       - run: cargo +1.98 check --locked --all-targets
@@ -176,7 +176,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Rethunk-Tech/gh-actions/setup-rust@f0d929d6021298eb90360c8630c208e854957def # v1.39
+      - uses: Rethunk-Tech/gh-actions/setup-rust@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
         with:
           toolchain: stable
           targets: x86_64-unknown-linux-musl

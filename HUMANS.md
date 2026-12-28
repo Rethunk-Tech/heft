@@ -173,7 +173,7 @@ keypress, plus the same placement stages `--explain` prints.
 
 ## What the tree means
 
-Formulas and bar layout: [AGENTS.md](AGENTS.md#sampler).
+Formulas and bar layout: [docs/sampler.md](docs/sampler.md).
 
 - **Host** is the machine. Header: CPU (usr/sys/wait), MEMORY, SWAP when
   `SwapTotal` is non-zero. `?` shows a swatch per segment. `used` is what the

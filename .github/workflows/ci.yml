@@ -1,8 +1,10 @@
 name: ci
 on:
   push:
+    paths-ignore: ["CHANGELOG.md", "README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md"]
     branches: [main]
   pull_request:
+    paths-ignore: ["CHANGELOG.md", "README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md"]
 
 permissions:
   contents: read
